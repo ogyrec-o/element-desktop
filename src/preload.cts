@@ -33,6 +33,9 @@ const CHANNELS = [
     "homeserverUrl",
     "serverSupportedVersions",
     "showToast",
+    "webBaseUrl",
+    "customToastClick",
+    "customToastClickAck",
 ];
 
 contextBridge.exposeInMainWorld("electron", {
