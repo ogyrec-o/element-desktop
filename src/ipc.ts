@@ -53,7 +53,6 @@ ipcMain.on("app_onAction", function (_ev: IpcMainEvent, payload) {
 
 async function handleToastClickFromRenderer(data: any): Promise<void> {
     const { roomId, eventId } = (data || {});
-    console.log("[toast] click", { roomId, eventId });
 
     if (global.mainWindow) {
         if (!global.mainWindow.isVisible()) global.mainWindow.show();
@@ -70,7 +69,7 @@ async function handleToastClickFromRenderer(data: any): Promise<void> {
             if (!roomId) return;
             const hash = `#/room/${encodeURIComponent(roomId)}${eventId ? `/${encodeURIComponent(eventId)}` : ""}`;
             const url = `vector://vector/webapp/${hash}`;
-            console.warn("[toast] no ACK → fallback loadURL", { url });
+            console.warn("[toast] no ACK -> fallback loadURL", { url });
             void global.mainWindow?.loadURL(url);
         } catch (e) {
             console.error("[toast] fallback loadURL failed", e);
@@ -81,7 +80,6 @@ async function handleToastClickFromRenderer(data: any): Promise<void> {
         if (ackNonce === nonce) {
             clearTimeout(fallbackTimer);
             ipcMain.removeListener("customToastClickAck", ackHandler);
-            console.log("[toast] ACK received");
         }
     };
     ipcMain.on("customToastClickAck", ackHandler);
@@ -569,8 +567,6 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
         case "customToast": {
             const { title, body, avatar, roomId, eventId, showInfo } = args[0] || {};
             try {
-                console.log("[toast] spawn", { title, hasAvatar: !!avatar, roomId, eventId, showInfo });
-
                 // Close previous toasts (if any)
                 for (const w of toastWins) { try { w.close(); } catch {} }
                 toastWins = [];
@@ -597,7 +593,6 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
                 });
 
                 // Diagnostics
-                win.webContents.on("did-finish-load", () => console.log("[toast] did-finish-load"));
                 win.webContents.on("did-fail-load", (_e, code, desc, url) => console.error("[toast] did-fail-load", { code, desc, url }));
                 win.webContents.on("render-process-gone", (_e, details) => console.error("[toast] renderer gone", details));
                 win.on("unresponsive", () => console.warn("[toast] unresponsive"));
@@ -677,7 +672,6 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
                         } else {
                             win.show();
                         }
-                        console.log("[toast] shown");
                     } catch (e) {
                         console.error("[toast] show() failed", e);
                     }
@@ -689,7 +683,6 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
                 await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
 
                 win.on("closed", () => {
-                    console.log("[toast] window closed");
                     toastWins = toastWins.filter((w) => w !== win);
                     layoutToasts();
                 });
